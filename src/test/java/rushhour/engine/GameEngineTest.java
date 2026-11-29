@@ -470,12 +470,9 @@ public class GameEngineTest {
     void shouldNotSwitchTurnAfterMachineWins() {
         Board board = new Board(6, 12);
 
-        board.addVehicle(new Vehicle(
-                "H", 2, Orientation.HORIZONTAL, new Position(2, 1)
-        ));
-        board.addVehicle(new Vehicle(
-                "M", 2, Orientation.HORIZONTAL, new Position(3, 10)
-        ));
+        board.addVehicle(new Vehicle("H", 2, Orientation.HORIZONTAL, new Position(2, 1)));
+        board.addVehicle(new Vehicle("M", 2, Orientation.HORIZONTAL, new Position(3, 10)));
+        board.addVehicle(new Vehicle("A", 2, Orientation.VERTICAL, new Position(3, 3)));
 
         GameState state = new GameState(
                 board, "H", "M", 2, 3, ExitSide.RIGHT, ExitSide.RIGHT
