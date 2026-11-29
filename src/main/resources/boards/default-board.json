@@ -1,0 +1,48 @@
+{
+  "rows": 6,
+  "columns": 6,
+  "heroes": {
+    "human": "H",
+    "machine": "M"
+  },
+  "exits": {
+    "human": {
+      "side": "RIGHT",
+      "coordinate": 2
+    },
+    "machine": {
+      "side": "RIGHT",
+      "coordinate": 4
+    }
+  },
+  "vehicles": [
+    {
+      "id": "H",
+      "orientation": "HORIZONTAL",
+      "length": 2,
+      "row": 2,
+      "column": 1
+    },
+    {
+      "id": "M",
+      "orientation": "HORIZONTAL",
+      "length": 2,
+      "row": 4,
+      "column": 1
+    },
+    {
+      "id": "A",
+      "orientation": "VERTICAL",
+      "length": 3,
+      "row": 0,
+      "column": 0
+    },
+    {
+      "id": "B",
+      "orientation": "HORIZONTAL",
+      "length": 2,
+      "row": 0,
+      "column": 3
+    }
+  ]
+}
