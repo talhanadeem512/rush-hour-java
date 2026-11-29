@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<board rows="6" columns="6">
+<board rows="6" columns="12">
 
     <heroes human="H" machine="M"/>
 
     <exits>
         <exit player="human" side="RIGHT" coordinate="2"/>
-        <exit player="machine" side="RIGHT" coordinate="4"/>
+        <exit player="machine" side="LEFT" coordinate="4"/>
     </exits>
 
     <vehicles>

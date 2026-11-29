@@ -28,7 +28,7 @@ public class BoardLoaderTest {
                machineHeroId=M
 
                humanExit=RIGHT,2
-               machineExit=RIGHT,4
+               machineExit=LEFT,4
 
                vehicle=H,HORIZONTAL,2,2,1
                vehicle=M,HORIZONTAL,2,4,1
@@ -42,7 +42,7 @@ public class BoardLoaderTest {
                     <heroes human="H" machine="M"/>
                     <exits>
                         <exit player="human" side="RIGHT" coordinate="2"/>
-                        <exit player="machine" side="RIGHT" coordinate="4"/>
+                        <exit player="machine" side="LEFT" coordinate="4"/>
                     </exits>
                     <vehicles>
                         <vehicle id="H" orientation="HORIZONTAL" length="2" row="2" column="1"/>
@@ -67,7 +67,7 @@ public class BoardLoaderTest {
                       "coordinate": 2
                     },
                     "machine": {
-                      "side": "RIGHT",
+                      "side": "LEFT",
                       "coordinate": 4
                     }
                   },

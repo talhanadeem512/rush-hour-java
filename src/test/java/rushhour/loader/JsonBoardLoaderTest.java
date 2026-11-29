@@ -36,7 +36,7 @@ class JsonBoardLoaderTest {
                       "coordinate": 2
                     },
                     "machine": {
-                      "side": "RIGHT",
+                      "side": "LEFT",
                       "coordinate": 4
                     }
                   },

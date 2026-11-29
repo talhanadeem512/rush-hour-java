@@ -23,7 +23,7 @@ public class XmlBoardLoaderTest {
                 <heroes human="H" machine="M"/>
                 <exits>
                     <exit player="human" side="RIGHT" coordinate="2"/>
-                    <exit player="machine" side="RIGHT" coordinate="4"/>
+                    <exit player="machine" side="LEFT" coordinate="4"/>
                 </exits>
                 <vehicles>
                     <vehicle id="H" orientation="HORIZONTAL" length="2" row="2" column="1"/>

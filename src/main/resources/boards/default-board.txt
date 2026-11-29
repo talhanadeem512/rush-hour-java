@@ -1,11 +1,11 @@
 rows=6
-columns=6
+columns=12
 
 humanHeroId=H
 machineHeroId=M
 
 humanExit=RIGHT,2
-machineExit=RIGHT,4
+machineExit=LEFT,4
 
 vehicle=H,HORIZONTAL,2,2,1
 vehicle=M,HORIZONTAL,2,4,1

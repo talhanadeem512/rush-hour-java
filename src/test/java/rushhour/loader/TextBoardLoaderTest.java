@@ -20,7 +20,7 @@ public class TextBoardLoaderTest {
          assertNotNull(gameState);
          assertNotNull(gameState.getBoard());
          assertEquals(6,gameState.getBoard().getRows());
-         assertEquals(6,gameState.getBoard().getColumns());
+         assertEquals(12,gameState.getBoard().getColumns());
          assertEquals(4, gameState.getBoard().getVehicles().size());
     }
 
