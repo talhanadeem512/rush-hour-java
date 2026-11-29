@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<board rows="6" columns="6">
+
+    <heroes human="H" machine="M"/>
+
+    <exits>
+        <exit player="human" side="RIGHT" coordinate="2"/>
+        <exit player="machine" side="RIGHT" coordinate="4"/>
+    </exits>
+
+    <vehicles>
+        <vehicle id="H" orientation="HORIZONTAL" length="2" row="2" column="1"/>
+        <vehicle id="M" orientation="HORIZONTAL" length="2" row="4" column="1"/>
+        <vehicle id="A" orientation="VERTICAL" length="3" row="0" column="0"/>
+        <vehicle id="B" orientation="HORIZONTAL" length="2" row="0" column="3"/>
+    </vehicles>
+
+</board>
