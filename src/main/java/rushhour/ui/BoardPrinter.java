@@ -4,6 +4,8 @@ import rushhour.model.Board;
 import rushhour.model.Orientation;
 import rushhour.model.Position;
 import rushhour.model.Vehicle;
+import rushhour.model.GameState;
+import rushhour.model.ExitSide;
 
 /**
  * Displays the Rush Hour board in the command-line interface.
@@ -25,19 +27,22 @@ public class BoardPrinter {
             throw new IllegalArgumentException("Board cannot be null.");
         }
 
-        int rows = board.getRows();
-        int columns = board.getColumns();
+        return renderBoard(board, null);
+    }
 
-        char[][] canvas = new char[rows * CELL_HEIGHT + 1][columns * CELL_WIDTH + 1];
-
-        initializeCanvas(canvas);
-        drawGrid(canvas, rows, columns);
-
-        for (Vehicle vehicle : board.getVehicles()) {
-            drawVehicle(canvas, vehicle);
+    /**
+     * Renders the game board with markers for both player exits.
+     *
+     * @param gameState the current game state
+     * @return the formatted board representation
+     * @throws IllegalArgumentException if the game state is null
+     */
+    public String renderGameState(GameState gameState) {
+        if (gameState == null) {
+            throw new IllegalArgumentException("Game state cannot be null.");
         }
 
-        return buildOutput(canvas, rows, columns);
+        return renderBoard(gameState.getBoard(), gameState);
     }
 
     /**
@@ -51,6 +56,43 @@ public class BoardPrinter {
                 canvas[row][column] = ' ';
             }
         }
+    }
+
+    /**
+     * Builds the board representation and optionally draws player exits.
+     *
+     * @param board the board to display
+     * @param gameState the game state containing exit information, or null
+     * @return the formatted board representation
+     */
+    private String renderBoard(Board board, GameState gameState) {
+        int rows = board.getRows();
+        int columns = board.getColumns();
+
+        char[][] canvas = new char[rows * CELL_HEIGHT + 1][columns * CELL_WIDTH + 1];
+
+        initializeCanvas(canvas);
+        drawGrid(canvas, rows, columns);
+
+        for (Vehicle vehicle : board.getVehicles()) {
+            drawVehicle(canvas, vehicle);
+        }
+
+        if (gameState != null) {
+            drawExitMarker(canvas, gameState.getHumanExitSide(),
+                    gameState.getHumanExitCoordinate(), rows, columns);
+
+            drawExitMarker(canvas, gameState.getMachineExitSide(),
+                    gameState.getMachineExitCoordinate(), rows, columns);
+        }
+
+        String output = buildOutput(canvas, rows, columns);
+
+        if (gameState != null) {
+            output += "\nArrows indicate exits.\n";
+        }
+
+        return output;
     }
 
     /**
@@ -80,6 +122,25 @@ public class BoardPrinter {
             for (int column = 0; column <= width; column += CELL_WIDTH) {
                 canvas[row][column] = '+';
             }
+        }
+    }
+
+    /**
+     * Draws a directional exit marker on the specified board edge.
+     *
+     * @param canvas the drawing canvas
+     * @param exitSide the side containing the exit
+     * @param coordinate the row or column containing the exit
+     * @param rows the number of board rows
+     * @param columns the number of board columns
+     */
+    private void drawExitMarker(char[][] canvas, ExitSide exitSide, int coordinate,
+                                int rows, int columns) {
+        switch (exitSide) {
+            case LEFT -> canvas[coordinate * CELL_HEIGHT + 1][0] = '<';
+            case RIGHT -> canvas[coordinate * CELL_HEIGHT + 1][columns * CELL_WIDTH] = '>';
+            case TOP -> canvas[0][coordinate * CELL_WIDTH + CELL_WIDTH / 2] = '^';
+            case BOTTOM -> canvas[rows * CELL_HEIGHT][coordinate * CELL_WIDTH + CELL_WIDTH / 2] = 'v';
         }
     }
 

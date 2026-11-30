@@ -337,6 +337,9 @@ public class GameEngine {
         }
 
         List<Move> validMoves = moveGenerator.generateValidMoves(gameState, this);
+        if(validMoves.isEmpty()) {
+            throw new IllegalArgumentException("The machine has no valid moves.");
+        }
 
         Move selectedMove = moveSelector.selectRandomMove(validMoves);
 

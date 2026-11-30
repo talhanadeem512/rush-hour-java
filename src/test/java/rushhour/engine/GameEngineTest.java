@@ -1,11 +1,7 @@
 package rushhour.engine;
 
 import org.junit.jupiter.api.Test;
-import rushhour.engine.GameEngine;
-import rushhour.engine.Player;
 import rushhour.model.*;
-import rushhour.ai.MoveGenerator;
-import rushhour.ai.MoveSelector;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -452,6 +448,7 @@ public class GameEngineTest {
 
         board.addVehicle(new Vehicle("H", 2, Orientation.HORIZONTAL, new Position(2, 1)));
         board.addVehicle(new Vehicle("M", 2, Orientation.HORIZONTAL, new Position(4, 1)));
+        board.addVehicle(new Vehicle("A", 2, Orientation.HORIZONTAL, new Position(4, 3)));
 
         GameState state = new GameState(board, "H", "M", 2, 4, ExitSide.RIGHT, ExitSide.RIGHT);
 
