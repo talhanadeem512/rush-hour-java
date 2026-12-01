@@ -3,7 +3,6 @@ package rushhour.ai;
 import rushhour.model.Move;
 import java.util.List;
 import java.util.Random;
-import rushhour.ai.MoveSelectionStrategy;
 
 /**
  * Selects a random move from the list of valid moves.

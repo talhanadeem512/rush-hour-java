@@ -3,7 +3,7 @@ package rushhour.loader;
 import rushhour.model.*;
 
 /**
- * Create the hardcoded default RushHour board configuration.
+ * Creates the hardcoded default RushHour board configuration.
  */
 public class DefaultBoardFactory {
 

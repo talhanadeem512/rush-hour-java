@@ -6,22 +6,26 @@ import rushhour.model.GameState;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.util.IllformedLocaleException;
+import org.junit.jupiter.api.io.TempDir;
 
 public class TextBoardLoaderTest {
     private final TextBoardLoader loader = new TextBoardLoader();
 
-    @Test
-    void shouldLoadBoardFromTextFile() throws IOException {
-        Path path = Paths.get("/Volumes/Work/JAVA/RushHour/src/main/resources/boards/default-board.txt");
-         GameState gameState = loader.load(path);
+    @TempDir
+    Path tempDir;
 
-         assertNotNull(gameState);
-         assertNotNull(gameState.getBoard());
-         assertEquals(6,gameState.getBoard().getRows());
-         assertEquals(12,gameState.getBoard().getColumns());
-         assertEquals(4, gameState.getBoard().getVehicles().size());
+    @Test
+    void shouldLoadBoardFromTextFile() throws Exception {
+        Path path = Path.of(getClass().getClassLoader()
+                .getResource("boards/default-board.txt").toURI());
+
+        GameState gameState = loader.load(path);
+
+        assertNotNull(gameState);
+        assertNotNull(gameState.getBoard());
+        assertEquals(6, gameState.getBoard().getRows());
+        assertEquals(12, gameState.getBoard().getColumns());
+        assertEquals(4, gameState.getBoard().getVehicles().size());
     }
 
     @Test
@@ -30,10 +34,10 @@ public class TextBoardLoaderTest {
     }
 
     @Test
-    void shouldThrowIOExceptionWhenFileDoesNotExist(){
-        Path path = Path.of("/Volumes/Work/JAVA/RushHour/src/main/resources/boards/non-existant.txt");
+    void shouldThrowIOExceptionWhenFileDoesNotExist() {
+        Path path = tempDir.resolve("non-existent.txt");
 
-        assertThrows(IOException.class,() -> loader.load(path));
+        assertThrows(IOException.class, () -> loader.load(path));
     }
 
     @Test

@@ -27,7 +27,7 @@ public class GameEngine {
      */
     public GameEngine(GameState gameState) {
         if (gameState == null) {
-            throw new IllegalArgumentException("GameState cannot be null null");
+            throw new IllegalArgumentException("GameState cannot be null");
         }
 
         this.gameState = gameState;

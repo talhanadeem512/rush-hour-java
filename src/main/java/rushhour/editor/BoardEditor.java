@@ -38,14 +38,14 @@ public class BoardEditor {
      * Removes a  vehicle from the board using its ID.
      *
      * @param vehicleId the ID of the vehicle to remove.
-     * @throws IllegalArgumentException if the ID is invalid or the vehilce does not exist.
+     * @throws IllegalArgumentException if the ID is invalid or the vehicle does not exist.
      */
     public void removeVehicle(String vehicleId){
         board.removeVehicleById(vehicleId);
     }
 
     /**
-     * Updates the position of an existing vehicle.
+     * Updates position of an existing vehicle.
      *
      * @param vehicle the vehicle containing the updates position.
      * @throws IllegalArgumentException if the vehicle cannot be updated.

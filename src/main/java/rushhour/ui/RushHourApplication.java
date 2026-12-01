@@ -1,11 +1,10 @@
 package rushhour.ui;
 
+import java.io.IOException;
 import java.util.Scanner;
 import rushhour.engine.GameEngine;
 import rushhour.loader.DefaultBoardFactory;
-import rushhour.model.GameState;
 import rushhour.engine.Player;
-import rushhour.model.Move;
 import java.sql.SQLException;
 import rushhour.database.DatabaseManager;
 import rushhour.database.BoardRepository;
@@ -13,6 +12,8 @@ import rushhour.database.BoardService;
 import rushhour.editor.*;
 import rushhour.model.*;
 import java.util.List;
+import java.nio.file.Path;
+import rushhour.loader.BoardLoader;
 
 /**
  * Entry point for the Rush Hour command-line application.
@@ -22,6 +23,7 @@ public class RushHourApplication {
     private final Scanner scanner;
     private final BoardPrinter boardPrinter = new BoardPrinter();
     private final BoardService boardService;
+    private final BoardLoader boardLoader = new BoardLoader();
 
     /**
      * Creates the application using the provided scanner.
@@ -85,11 +87,26 @@ public class RushHourApplication {
     }
 
     /**
-     * Creates a new game using the default board configuration.
+     * Starts a new game using a board loaded from a file or the default configuration.
      */
     private void startNewGame() {
-        DefaultBoardFactory factory = new DefaultBoardFactory();
-        GameState gameState = factory.createDefaultGameState();
+        GameState gameState;
+
+        System.out.print("Enter board file path (press Enter for default board): ");
+        String filePath = scanner.nextLine().trim();
+
+        if (filePath.isEmpty()) {
+            gameState = new DefaultBoardFactory().createDefaultGameState();
+        } else {
+            try {
+                gameState = boardLoader.load(Path.of(filePath));
+                System.out.println("Board loaded successfully.");
+            } catch (IOException | IllegalArgumentException exception) {
+                System.out.println("Could not load board: " + exception.getMessage());
+                System.out.println("Using the default board instead.");
+                gameState = new DefaultBoardFactory().createDefaultGameState();
+            }
+        }
 
         GameEngine gameEngine = new GameEngine(gameState);
 
