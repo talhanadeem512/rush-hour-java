@@ -191,7 +191,7 @@ public class RushHourApplication {
         while (!gameEngine.hasHumanWon() && !gameEngine.hasMachineWon()) {
             playHumanTurn(gameEngine, gameState);
 
-            if (gameEngine.hasHumanWon()) {
+            if (gameEngine.hasHumanWon() || gameEngine.hasMachineWon()) {
                 break;
             }
 
