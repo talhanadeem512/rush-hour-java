@@ -15,7 +15,7 @@ public class MoveSelectorTest {
         Move secondMove = new Move("V", -2);
         List<Move> validMoves = List.of(firstMove, secondMove);
 
-        Move selectedMove = selector.selectRandomMove(validMoves);
+        Move selectedMove = selector.selectMove(validMoves);
 
         assertTrue(validMoves.contains(selectedMove));
     }
@@ -24,14 +24,14 @@ public class MoveSelectorTest {
     void shouldRejectNullMoveList(){
         MoveSelector selector = new MoveSelector();
 
-        assertThrows(IllegalArgumentException.class, () -> selector.selectRandomMove(null));
+        assertThrows(IllegalArgumentException.class, () -> selector.selectMove(null));
     }
 
     @Test
     void shouldRejectEmptyMoveList(){
         MoveSelector selector = new MoveSelector();
 
-        assertThrows(IllegalArgumentException.class, () -> selector.selectRandomMove(List.of()));
+        assertThrows(IllegalArgumentException.class, () -> selector.selectMove(List.of()));
     }
 
     @Test
@@ -47,7 +47,7 @@ public class MoveSelectorTest {
         int numberOfSelections = 10000;
 
         for(int i = 0; i < numberOfSelections; i++){
-            Move selectedMove = selector.selectRandomMove(validMoves);
+            Move selectedMove = selector.selectMove(validMoves);
 
             if(selectedMove.equals(firstMove)){
                 firstMoveCount++;

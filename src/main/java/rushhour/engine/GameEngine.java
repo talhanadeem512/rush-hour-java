@@ -5,6 +5,7 @@ import rushhour.ai.MoveSelector;
 import rushhour.ai.MoveGenerator;
 import java.util.List;
 import rushhour.logging.GameLogger;
+import rushhour.ai.MoveSelectionStrategy;
 
 /**
  * Manages the core game operations, including move validation, move execution,
@@ -15,7 +16,7 @@ public class GameEngine {
     private final GameState gameState;
     private final TurnManager turnManager;
     private final WinConditionChecker winConditionChecker;
-    private final MoveSelector moveSelector;
+    private final MoveSelectionStrategy moveSelector;
     private final MoveGenerator moveGenerator;
     private final GameLogger gameLogger;
     /**
@@ -341,7 +342,7 @@ public class GameEngine {
             throw new IllegalArgumentException("The machine has no valid moves.");
         }
 
-        Move selectedMove = moveSelector.selectRandomMove(validMoves);
+        Move selectedMove = moveSelector.selectMove(validMoves);
 
         executeTurnMove(Player.MACHINE, selectedMove);
     }

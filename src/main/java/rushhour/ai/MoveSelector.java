@@ -3,11 +3,12 @@ package rushhour.ai;
 import rushhour.model.Move;
 import java.util.List;
 import java.util.Random;
+import rushhour.ai.MoveSelectionStrategy;
 
 /**
  * Selects a random move from the list of valid moves.
  */
-public class MoveSelector {
+public class MoveSelector implements MoveSelectionStrategy{
     private final Random random;
 
     /**
@@ -24,7 +25,8 @@ public class MoveSelector {
      * @return the randomly selected move.
      * @throws IllegalArgumentException if the list is null or empty.
      */
-    public Move selectRandomMove(List<Move> validMoves){
+    @Override
+    public Move selectMove(List<Move> validMoves){
         if(validMoves == null || validMoves.isEmpty()){
             throw new IllegalArgumentException("Valid moves cannot be null or empty.");
         }
