@@ -12,6 +12,7 @@ import rushhour.database.BoardRepository;
 import rushhour.database.BoardService;
 import rushhour.editor.*;
 import rushhour.model.*;
+import java.util.List;
 
 /**
  * Entry point for the Rush Hour command-line application.
@@ -60,7 +61,7 @@ public class RushHourApplication {
                 case "1" -> startNewGame();
                 case "2" -> loadSavedBoard();
                 case "3" -> openBoardEditor();
-                case "4" -> System.out.println("Displaying saved boards...");
+                case "4" -> displaySavedBoards();
                 case "5" -> {
                     System.out.println("Exiting Rush Hour.");
                     running = false;
@@ -364,6 +365,65 @@ public class RushHourApplication {
 
         } catch (IllegalArgumentException exception) {
             System.out.println("Could not load board: " + exception.getMessage());
+        } catch (SQLException exception) {
+            System.out.println("Database error: " + exception.getMessage());
+        }
+    }
+
+    /**
+     * Displays the names of all saved boards.
+     */
+    private void displaySavedBoards() {
+        try {
+            List<String> boardNames = boardService.getAllBoardNames();
+
+            System.out.println("\n===== SAVED BOARDS =====");
+
+            if (boardNames.isEmpty()) {
+                System.out.println("No saved boards found.");
+                return;
+            }
+
+
+            for (int i = 0; i < boardNames.size(); i++) {
+                System.out.println((i + 1) + ". " + boardNames.get(i));
+            }
+
+            System.out.println("\n1. Delete a Board");
+            System.out.println("2. Return to Main Menu");
+            System.out.print("Select an option: ");
+
+            String choice = scanner.nextLine().trim();
+
+            if (choice.equals("1")) {
+                deleteSavedBoard();
+            } else if (!choice.equals("2")) {
+                System.out.println("Invalid option.");
+            }
+
+        } catch (SQLException exception) {
+            System.out.println("Database error: " + exception.getMessage());
+        }
+    }
+
+    /**
+     * Deletes a saved board using its name.
+     */
+    private void deleteSavedBoard() {
+        try {
+            System.out.print("Enter the name of the board to delete: ");
+            String name = scanner.nextLine().trim();
+
+            boolean deleted = boardService.deleteBoard(name);
+
+            if (deleted) {
+                System.out.println("Board deleted successfully.");
+            } else {
+                System.out.println("Board not found.");
+            }
+
+        } catch (IllegalArgumentException exception) {
+            System.out.println("Could not delete board: " + exception.getMessage());
         } catch (SQLException exception) {
             System.out.println("Database error: " + exception.getMessage());
         }

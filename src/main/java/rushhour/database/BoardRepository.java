@@ -6,6 +6,8 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Optional;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Repository responsible for persisting board configurations in SQLite.
@@ -222,6 +224,27 @@ public class BoardRepository {
         }
     }
 
+    /**
+     * Retrieves the names of all saved boards.
+     *
+     * @return a list containing the names of saved boards
+     * @throws SQLException if a database operation fails
+     */
+    public List<String> findAllBoardNames() throws SQLException {
+        List<String> boardNames = new ArrayList<>();
+        String sql = "SELECT name FROM boards ORDER BY name";
+
+        try (Connection connection = databaseManager.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql);
+             ResultSet resultSet = statement.executeQuery()) {
+
+            while (resultSet.next()) {
+                boardNames.add(resultSet.getString("name"));
+            }
+        }
+
+        return boardNames;
+    }
 
     /**
      * Deletes a saved board by its name.

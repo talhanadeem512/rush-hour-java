@@ -4,6 +4,7 @@ import rushhour.model.GameState;
 import rushhour.model.Board;
 import java.sql.SQLException;
 import java.util.Optional;
+import java.util.List;
 
 /**
  * Provides application-level services for saving and managing board configurations.
@@ -50,6 +51,16 @@ public class BoardService {
      */
     public Optional<GameState> loadBoard(String name) throws SQLException {
         return boardRepository.findBoardByName(name);
+    }
+
+    /**
+     * Retrieves the names of all saved boards.
+     *
+     * @return a list of saved board names
+     * @throws SQLException if retrieval fails
+     */
+    public List<String> getAllBoardNames() throws SQLException {
+        return boardRepository.findAllBoardNames();
     }
 
     /**
