@@ -6,6 +6,12 @@ import rushhour.loader.DefaultBoardFactory;
 import rushhour.model.GameState;
 import rushhour.engine.Player;
 import rushhour.model.Move;
+import java.sql.SQLException;
+import rushhour.database.DatabaseManager;
+import rushhour.database.BoardRepository;
+import rushhour.database.BoardService;
+import rushhour.editor.*;
+import rushhour.model.*;
 
 /**
  * Entry point for the Rush Hour command-line application.
@@ -14,6 +20,7 @@ public class RushHourApplication {
 
     private final Scanner scanner;
     private final BoardPrinter boardPrinter = new BoardPrinter();
+    private final BoardService boardService;
 
     /**
      * Creates the application using the provided scanner.
@@ -26,6 +33,15 @@ public class RushHourApplication {
             throw new IllegalArgumentException("Scanner cannot be null.");
         }
 
+        DatabaseManager databaseManager = new DatabaseManager();
+
+        try {
+            databaseManager.initializeDatabase();
+        } catch (SQLException exception) {
+            throw new IllegalStateException("Could not initialize the database.", exception);
+        }
+
+        this.boardService = new BoardService(new BoardRepository(databaseManager));
         this.scanner = scanner;
     }
 
@@ -42,8 +58,8 @@ public class RushHourApplication {
 
             switch (choice) {
                 case "1" -> startNewGame();
-                case "2" -> System.out.println("Loading a saved board...");
-                case "3" -> System.out.println("Opening the board editor...");
+                case "2" -> loadSavedBoard();
+                case "3" -> openBoardEditor();
                 case "4" -> System.out.println("Displaying saved boards...");
                 case "5" -> {
                     System.out.println("Exiting Rush Hour.");
@@ -82,6 +98,86 @@ public class RushHourApplication {
 
         System.out.println(boardPrinter.renderGameState(gameState));
         playGame(gameEngine, gameState);
+    }
+
+    /**
+     * Opens the board editor using the default board configuration.
+     */
+    private void openBoardEditor() {
+        DefaultBoardFactory factory = new DefaultBoardFactory();
+        GameState gameState = factory.createDefaultGameState();
+
+        Board board = gameState.getBoard();
+        BoardEditor boardEditor = new BoardEditor(board);
+
+        boolean editing = true;
+
+        while (editing) {
+            System.out.println("\n===== BOARD EDITOR =====");
+            System.out.println(boardPrinter.renderGameState(gameState));
+            System.out.println("1. Add Vehicle");
+            System.out.println("2. Remove Vehicle");
+            System.out.println("3. Update Vehicle Position");
+            System.out.println("4. Save Board");
+            System.out.println("5. Return to Main Menu");
+
+            String choice = scanner.nextLine().trim();
+
+            switch (choice) {
+                case "1" -> addVehicleToBoard(boardEditor, gameState);
+                case "2" -> removeVehicleFromBoard(boardEditor, gameState);
+                case "3" -> updateVehiclePosition(boardEditor, gameState);
+                case "4" -> saveEditedBoard(boardEditor, gameState);
+                case "5" -> editing = false;
+                default -> System.out.println("Invalid option.");
+            }
+        }
+    }
+
+    /**
+     * Reads vehicle details and adds the vehicle to the edited board.
+     *
+     * @param boardEditor the editor managing the board
+     * @param gameState the current game configuration
+     */
+    private void addVehicleToBoard(BoardEditor boardEditor, GameState gameState) {
+        try {
+            System.out.print("Enter vehicle ID: ");
+            String id = scanner.nextLine().trim();
+
+            System.out.print("Enter vehicle length (2 or 3): ");
+            int length = Integer.parseInt(scanner.nextLine().trim());
+
+            System.out.print("Enter orientation (H/V): ");
+            String orientationInput = scanner.nextLine().trim().toUpperCase();
+
+            Orientation orientation;
+
+            if (orientationInput.equals("H")) {
+                orientation = Orientation.HORIZONTAL;
+            } else if (orientationInput.equals("V")) {
+                orientation = Orientation.VERTICAL;
+            } else {
+                throw new IllegalArgumentException("Orientation must be H or V.");
+            }
+
+            System.out.print("Enter starting row: ");
+            int row = Integer.parseInt(scanner.nextLine().trim());
+
+            System.out.print("Enter starting column: ");
+            int column = Integer.parseInt(scanner.nextLine().trim());
+
+            Vehicle vehicle = new Vehicle(id, length, orientation, new Position(row, column));
+            boardEditor.addVehicle(vehicle);
+
+            System.out.println("Vehicle added successfully.");
+            System.out.println(boardPrinter.renderGameState(gameState));
+
+        } catch (NumberFormatException exception) {
+            System.out.println("Invalid number. Enter a whole number.");
+        } catch (IllegalArgumentException exception) {
+            System.out.println("Could not add vehicle: " + exception.getMessage());
+        }
     }
 
     /**
@@ -141,6 +237,135 @@ public class RushHourApplication {
             } catch (IllegalArgumentException exception) {
                 System.out.println("Invalid move: " + exception.getMessage());
             }
+        }
+    }
+
+    /**
+     * Removes a vehicle from the edited board using its ID.
+     *
+     * @param boardEditor the editor managing the board
+     * @param gameState the current game configuration
+     */
+    private void removeVehicleFromBoard(BoardEditor boardEditor, GameState gameState) {
+        try {
+            System.out.print("Enter vehicle ID to remove: ");
+            String vehicleId = scanner.nextLine().trim();
+
+            if (vehicleId.equals(gameState.getHumanHeroID()) || vehicleId.equals(gameState.getMachineHeroID())) {
+                throw new IllegalArgumentException("Hero vehicles cannot be removed.");
+            }
+
+            boardEditor.removeVehicle(vehicleId);
+
+            System.out.println("Vehicle removed successfully.");
+            System.out.println(boardPrinter.renderGameState(gameState));
+
+        } catch (IllegalArgumentException exception) {
+            System.out.println("Could not remove vehicle: " + exception.getMessage());
+        }
+    }
+
+    /**
+     * Updates the position of an existing vehicle.
+     *
+     * @param boardEditor the editor managing the board
+     * @param gameState the current game configuration
+     */
+    private void updateVehiclePosition(BoardEditor boardEditor, GameState gameState) {
+        try {
+            System.out.print("Enter vehicle ID to move: ");
+            String vehicleId = scanner.nextLine().trim();
+
+            Vehicle existingVehicle = boardEditor.getBoard().getVehicles().stream()
+                    .filter(vehicle -> vehicle.getId().equals(vehicleId))
+                    .findFirst()
+                    .orElseThrow(() -> new IllegalArgumentException("Vehicle not found."));
+
+            System.out.print("Enter new starting row: ");
+            int row = Integer.parseInt(scanner.nextLine().trim());
+
+            System.out.print("Enter new starting column: ");
+            int column = Integer.parseInt(scanner.nextLine().trim());
+
+            if (vehicleId.equals(gameState.getHumanHeroID())
+                    || vehicleId.equals(gameState.getMachineHeroID())) {
+
+                int exitCoordinate = vehicleId.equals(gameState.getHumanHeroID())
+                        ? gameState.getHumanExitCoordinate()
+                        : gameState.getMachineExitCoordinate();
+
+                int newHeroCoordinate = existingVehicle.getOrientation() == Orientation.HORIZONTAL
+                        ? row
+                        : column;
+
+                if (newHeroCoordinate != exitCoordinate) {
+                    throw new IllegalArgumentException("Hero vehicles must remain aligned with their exits.");
+                }
+            }
+
+            Vehicle updatedVehicle = new Vehicle(
+                    existingVehicle.getId(),
+                    existingVehicle.getLength(),
+                    existingVehicle.getOrientation(),
+                    new Position(row, column)
+            );
+
+            boardEditor.updateVehicle(updatedVehicle);
+
+            System.out.println("Vehicle position updated successfully.");
+            System.out.println(boardPrinter.renderGameState(gameState));
+
+        } catch (NumberFormatException exception) {
+            System.out.println("Invalid position. Enter whole numbers.");
+        } catch (IllegalArgumentException exception) {
+            System.out.println("Could not update vehicle: " + exception.getMessage());
+        }
+    }
+
+    /**
+     * Saves the edited board under a name provided by the user.
+     *
+     * @param boardEditor the editor managing the board
+     * @param gameState the original game configuration
+     */
+    private void saveEditedBoard(BoardEditor boardEditor, GameState gameState) {
+        try {
+            System.out.print("Enter a name for this board: ");
+            String name = scanner.nextLine().trim();
+
+            boardService.saveEditedBoard(name, boardEditor.getBoard(), gameState);
+
+            System.out.println("Board saved successfully.");
+
+        } catch (IllegalArgumentException exception) {
+            System.out.println("Could not save board: " + exception.getMessage());
+        } catch (SQLException exception) {
+            System.out.println("Database error: " + exception.getMessage());
+        }
+    }
+
+    /**
+     * Loads a saved board and starts a game using its configuration.
+     */
+    private void loadSavedBoard() {
+        try {
+            System.out.print("Enter the name of the board to load: ");
+            String name = scanner.nextLine().trim();
+
+            GameState gameState = boardService.loadBoard(name)
+                    .orElseThrow(() -> new IllegalArgumentException("Board not found."));
+
+            GameEngine gameEngine = new GameEngine(gameState);
+
+            System.out.println("Board loaded successfully.");
+            System.out.println(boardPrinter.renderGameState(gameState));
+
+            playGame(gameEngine, gameState);
+
+        } catch (IllegalArgumentException exception) {
+            System.out.println("Could not load board: " + exception.getMessage());
+        } catch (SQLException exception) {
+            System.out.println("Database error: " + exception.getMessage());
         }
     }
 
